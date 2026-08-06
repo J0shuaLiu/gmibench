@@ -4,19 +4,46 @@ import { randInt } from '../game/util'
 import { useCountdown } from '../game/useCountdown'
 import TimerBar from './TimerBar'
 
+// 4-5-6 is one chunk, not three digits.
+const hasRun = (d) =>
+  d.some((_, i) => i >= 2 && d[i] - d[i - 1] === d[i - 1] - d[i - 2] && Math.abs(d[i] - d[i - 1]) === 1)
+
+// 2-5-1-2-5-1 is one chunk twice.
+const repeatsBlock = (d) => {
+  for (let b = 1; b <= d.length / 2; b++) {
+    if (d.length % b === 0 && d.every((v, i) => v === d[i % b])) return true
+  }
+  return false
+}
+
+/**
+ * Forward recall collapses whenever a sequence happens to be chunkable, which
+ * is the one real weakness of testing span in order rather than reversed. Reroll
+ * past the obvious freebies so trials stay comparable between players.
+ */
 function makeDigits(length) {
-  const out = []
-  while (out.length < length) {
-    const d = randInt(0, 9)
-    if (d !== out[out.length - 1]) out.push(d)
+  let out = []
+  for (let attempt = 0; attempt < 40; attempt++) {
+    out = []
+    while (out.length < length) {
+      const d = randInt(0, 9)
+      if (d !== out[out.length - 1]) out.push(d)
+    }
+    if (!hasRun(out) && !repeatsBlock(out)) break
   }
   return out
 }
 
 /**
- * Reverse digit span. Digits flash one at a time, then you type them back
- * in reverse order. Credit is per-digit, counted from the start of the
- * reversed answer until the first mistake.
+ * Forward digit span. Digits flash one at a time, then you type them back in
+ * the order they appeared. Credit is per-digit, counted from the start of the
+ * sequence until the first mistake.
+ *
+ * A trial ends the moment you type a wrong digit — you keep the prefix you
+ * got right. Waiting out the timer never earns more than answering does, so
+ * there is no reason to make anyone sit through it. The one exception is the
+ * very first keystroke, which gets a grace so a single fumble is something you
+ * can backspace out of rather than an instant zero.
  */
 export default function DigitSpanRound({ onComplete }) {
   const [trialIndex, setTrialIndex] = useState(0)
@@ -31,7 +58,7 @@ export default function DigitSpanRound({ onComplete }) {
   entryRef.current = entry
 
   const cfg = DIGITS.trials[trialIndex]
-  const expected = [...digits].reverse().join('')
+  const expected = digits.join('')
 
   useEffect(() => {
     if (phase !== 'watch') return
@@ -102,13 +129,27 @@ export default function DigitSpanRound({ onComplete }) {
     if (phase !== 'input') return
     const raw = e.target.value.replace(/[^0-9]/g, '').slice(0, digits.length)
     setEntry(raw)
-    if (raw.length === digits.length) grade(raw)
+    // raw.length > 1 is the grace: a wrong opening keystroke is recoverable
+    const wrong = raw.length > 1 && raw[raw.length - 1] !== expected[raw.length - 1]
+    if (wrong || raw.length === digits.length) grade(raw)
   }
+
+  // Enter banks whatever you have — for when you know you've lost the tail.
+  useEffect(() => {
+    if (phase !== 'input') return
+    const onKey = (e) => {
+      if (e.key !== 'Enter') return
+      e.preventDefault()
+      grade(entryRef.current)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase, grade])
 
   const status = {
     watch: 'memorise',
     playback: 'memorise',
-    input: 'type them BACKWARDS',
+    input: 'now type them back',
     result: outcome?.ok ? 'perfect' : `${outcome?.got ?? 0} of ${digits.length}`,
   }[phase]
 
@@ -126,7 +167,7 @@ export default function DigitSpanRound({ onComplete }) {
           ))}
         </div>
         <div className="question-meta">
-          <span className="tag">reverse recall</span>
+          <span className="tag">digit span</span>
           <span className="tag tag-dim">{cfg.length} digits</span>
           <span className="tag tag-dim">
             trial {trialIndex + 1}/{DIGITS.trials.length}
@@ -140,12 +181,21 @@ export default function DigitSpanRound({ onComplete }) {
         muted={phase !== 'input'}
       />
 
-      <div
-        className={`digits-status ${phase === 'input' ? 'is-live' : ''} ${
-          phase === 'result' ? (outcome?.ok ? 'is-good' : 'is-bad') : ''
-        }`}
-      >
-        {status}
+      <div className="status-row">
+        <div
+          className={`digits-status ${phase === 'input' ? 'is-live' : ''} ${
+            phase === 'result' ? (outcome?.ok ? 'is-good' : 'is-bad') : ''
+          }`}
+        >
+          {status}
+        </div>
+        <button
+          className="btn-quiet"
+          onClick={() => grade(entryRef.current)}
+          disabled={phase !== 'input'}
+        >
+          that&rsquo;s all I got
+        </button>
       </div>
 
       <div className="digits-stage">
@@ -169,11 +219,14 @@ export default function DigitSpanRound({ onComplete }) {
         )}
       </div>
 
-      {phase === 'result' && !outcome?.ok && (
-        <div className="digits-answer">
-          answer was <strong>{expected}</strong>
-        </div>
-      )}
+      {/* always rendered so revealing the answer doesn't shift the hint below it */}
+      <div className="digits-answer">
+        {phase === 'result' && !outcome?.ok && (
+          <>
+            answer was <strong>{expected}</strong>
+          </>
+        )}
+      </div>
 
       <input
         ref={inputRef}
@@ -182,11 +235,16 @@ export default function DigitSpanRound({ onComplete }) {
         onChange={handleChange}
         inputMode="numeric"
         autoComplete="off"
-        aria-label="reversed digits"
+        aria-label="the digits you saw, in order"
         disabled={phase !== 'input'}
       />
 
-      <p className="hint">last digit first</p>
+      <div className="round-foot">
+        <p className="hint hint-keys">
+          same order you saw them — <kbd>↵</kbd> banks what you have
+        </p>
+        <p className="hint hint-touch">same order you saw them</p>
+      </div>
     </div>
   )
 }

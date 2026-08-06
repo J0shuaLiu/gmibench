@@ -107,6 +107,14 @@ export default function MemoryRound({ onComplete }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      // Enter banks the streak you've got instead of making you wait out the
+      // timer. A wrong tile already ends the round, so this is the same deal
+      // for someone who simply lost the tail of the sequence.
+      if (e.key === 'Enter' && phase === 'input') {
+        e.preventDefault()
+        endRound(false, pos)
+        return
+      }
       const n = Number(e.key)
       if (Number.isInteger(n) && n >= 1 && n <= MEMORY.gridSize) {
         e.preventDefault()
@@ -115,7 +123,7 @@ export default function MemoryRound({ onComplete }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [press])
+  }, [press, phase, pos, endRound])
 
   const statusText = {
     watch: 'watch closely',
@@ -148,8 +156,13 @@ export default function MemoryRound({ onComplete }) {
         muted={phase !== 'input'}
       />
 
-      <div className={`memory-status ${phase === 'input' ? 'is-live' : ''} ${phase === 'result' ? (outcome?.ok ? 'is-good' : 'is-bad') : ''}`}>
-        {statusText}
+      <div className="status-row">
+        <div className={`memory-status ${phase === 'input' ? 'is-live' : ''} ${phase === 'result' ? (outcome?.ok ? 'is-good' : 'is-bad') : ''}`}>
+          {statusText}
+        </div>
+        <button className="btn-quiet" onClick={() => endRound(false, pos)} disabled={phase !== 'input'}>
+          I&rsquo;ve lost it
+        </button>
       </div>
 
       <div key={shake} className={`memory-grid ${phase === 'input' ? 'is-armed' : ''} ${shake ? 'did-shake' : ''}`}>
@@ -172,7 +185,12 @@ export default function MemoryRound({ onComplete }) {
         ))}
       </div>
 
-      <p className="hint">keys 1–9 map to the grid</p>
+      <div className="round-foot">
+        <p className="hint hint-keys">
+          keys 1–9 map to the grid — <kbd>↵</kbd> banks your streak
+        </p>
+        <p className="hint hint-touch">tap the tiles in order</p>
+      </div>
     </div>
   )
 }

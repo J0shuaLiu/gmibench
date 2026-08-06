@@ -25,14 +25,18 @@ export const MEMORY = {
 }
 
 export const DIGITS = {
-  // digits flashed one at a time, then typed back in reverse
+  // Digits flashed one at a time, then typed back in the order they appeared.
+  // Adult forward span averages ~7, so 6 is a warm-up almost everyone clears
+  // and 9 is the wall. Pace stays near the 1 digit/second standard and only
+  // tightens slightly — letting it accelerate would stack encoding difficulty
+  // on top of span difficulty exactly as the sequences get longest.
   trials: [
-    { length: 4, onMs: 700, offMs: 220 },
-    { length: 5, onMs: 650, offMs: 200 },
-    { length: 6, onMs: 600, offMs: 180 },
-    { length: 7, onMs: 550, offMs: 160 },
+    { length: 6, onMs: 700, offMs: 300 },
+    { length: 7, onMs: 680, offMs: 280 },
+    { length: 8, onMs: 660, offMs: 260 },
+    { length: 9, onMs: 640, offMs: 240 },
   ],
-  inputSeconds: 14,
+  inputSeconds: 16,
   max: 200,
   get totalDigits() {
     return this.trials.reduce((n, t) => n + t.length, 0)
@@ -73,9 +77,13 @@ export const SECTIONS = [
   {
     key: 'digits',
     n: 3,
-    name: 'REVERSE RECALL',
-    blurb: 'Digits, one at a time. Type them back BACKWARDS.',
-    rules: ['4 trials, 4 → 7 digits', 'backwards. we mean it.', 'submits when full'],
+    name: 'DIGIT SPAN',
+    blurb: 'Digits, one at a time. Give them all back, in order.',
+    rules: [
+      `${DIGITS.trials.length} trials, ${DIGITS.trials[0].length} → ${DIGITS.trials.at(-1).length} digits`,
+      'same order you saw them',
+      'submits when full',
+    ],
     max: DIGITS.max,
     icon: '\u{1F501}',
   },

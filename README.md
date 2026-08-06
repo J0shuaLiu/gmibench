@@ -23,14 +23,18 @@ Deploys as-is to Vercel/Netlify/any static host — Vite's defaults are all it n
 |---|-------|------|--------|------------------|
 | 1 | Mental math | 60s | 200 | Zetamac-style arithmetic, auto-advancing |
 | 2 | Working memory | ~60s | 200 | Simon on a 3×3 grid, 4 rounds of 4 → 10, speeding up |
-| 3 | Reverse recall | ~50s | 200 | Digits flashed one at a time, typed back backwards |
+| 3 | Digit span | ~60s | 200 | Digits flashed one at a time, typed back in order, 6 → 9 |
 | 4 | Logic & patterns | ~2m | 400 | Sequences, grids, deduction, probability, spatial |
 
 Rounds 1–3 give partial credit. Round 4 is speed-weighted: a correct answer is
 worth `35 + up to 15` depending on how much of the timer was left.
 
+Rounds 2 and 3 end as soon as you break the sequence, and you keep the run you
+got — nobody is made to sit and watch a timer expire. `↵` banks a partial answer
+if you know you've lost the tail.
+
 Everything is keyboard-first — `↵` to advance, `1–4` to answer, `1–9` for the
-memory grid, digits for the recall round.
+memory grid, digits for the span round.
 
 ## Where to edit things
 

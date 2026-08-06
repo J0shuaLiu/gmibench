@@ -78,10 +78,16 @@ export default function App() {
 
   const inRun = phase === 'intro' || phase === 'play'
 
+  // The brand is the only way out of a run, so it can't be a one-click trap.
+  const quit = useCallback(() => {
+    if (inRun && !window.confirm('Abandon this run? Your score so far is gone.')) return
+    setPhase('landing')
+  }, [inRun])
+
   return (
     <div className="app">
       <header className="topbar">
-        <span className="topbar-brand" onClick={() => setPhase('landing')}>
+        <span className="topbar-brand" onClick={quit} title={inRun ? 'abandon run' : 'home'}>
           gmi<span className="dim">.</span>bench
         </span>
         {inRun && (

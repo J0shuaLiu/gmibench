@@ -28,7 +28,7 @@ export function scoreDigits(result) {
   return {
     points: Math.round(clamp(digits / DIGITS.totalDigits, 0, 1) * DIGITS.max),
     max: DIGITS.max,
-    detail: `${digits}/${DIGITS.totalDigits} reversed`,
+    detail: `${digits}/${DIGITS.totalDigits} in order`,
   }
 }
 

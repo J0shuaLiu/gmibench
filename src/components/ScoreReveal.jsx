@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SECTIONS, TOTAL } from '../game/config'
 import { tierFor, nextTier, roastFor, NEAR_MISS_LINES, NEAR_MISS_THRESHOLD } from '../data/verdicts'
 import { percentileFor, formatPercentile, beatsLine } from '../data/percentiles'
@@ -33,9 +33,17 @@ export default function ScoreReveal({ run, onRestart }) {
   const { total, sections } = run
   const [stage, setStage] = useState('analyzing') // analyzing | count | verdict
   const [copied, setCopied] = useState(false)
-  const statsRef = useRef(null)
-  if (statsRef.current === null) statsRef.current = recordRun(total)
-  const stats = statsRef.current
+  const [stats, setStats] = useState(null)
+  const recorded = useRef(false)
+
+  // Writing to localStorage is a side effect, so it belongs in an effect and
+  // not in the render path. The ref keeps StrictMode's double-invoke from
+  // counting the run twice.
+  useEffect(() => {
+    if (recorded.current) return
+    recorded.current = true
+    setStats(recordRun(total))
+  }, [total])
 
   const tier = useMemo(() => tierFor(total), [total])
   const up = useMemo(() => nextTier(total), [total])
@@ -56,20 +64,24 @@ export default function ScoreReveal({ run, onRestart }) {
     return () => clearTimeout(t)
   }, [stage])
 
-  const copy = async () => {
+  const copy = useCallback(async () => {
     const ok = await copyToClipboard(shareText({ total, sections, percentile, tier }))
     setCopied(ok)
     setTimeout(() => setCopied(false), 2200)
-  }
+  }, [total, sections, percentile, tier])
 
   useEffect(() => {
+    if (stage !== 'verdict') return
     const onKey = (e) => {
-      if (stage === 'verdict' && (e.key === 'Enter' || e.key === 'r')) onRestart()
-      if (stage === 'verdict' && e.key === 'c') copy()
+      // Cmd/Ctrl combos belong to the browser: Cmd+C is the user copying their
+      // own selection and Cmd+R is a reload, neither is a shortcut of ours.
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Enter' || e.key === 'r') onRestart()
+      if (e.key === 'c') copy()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  })
+  }, [stage, onRestart, copy])
 
   if (stage === 'analyzing') {
     return (
@@ -133,11 +145,14 @@ export default function ScoreReveal({ run, onRestart }) {
       {showVerdict && (
         <>
           <div className="reveal-best">
-            {stats.isNewBest && stats.runs > 1 ? (
-              <span className="is-new">new personal best</span>
-            ) : (
-              <span>personal best {stats.best} · {stats.runs} run{stats.runs === 1 ? '' : 's'}</span>
-            )}
+            {stats &&
+              (stats.isNewBest && stats.runs > 1 ? (
+                <span className="is-new">new personal best</span>
+              ) : (
+                <span>
+                  personal best {stats.best} · {stats.runs} run{stats.runs === 1 ? '' : 's'}
+                </span>
+              ))}
           </div>
 
           <div className="actions">

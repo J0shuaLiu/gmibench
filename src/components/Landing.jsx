@@ -30,7 +30,7 @@ export default function Landing({ onStart }) {
       <p className="landing-sub">five minutes. four rounds. one number.</p>
 
       <p className="landing-body">
-        Mental math, working memory, reverse recall, logic. No trivia — nothing you can
+        Mental math, working memory, digit span, logic. No trivia — nothing you can
         cram for. At the end we compute your <strong>GMI Score</strong> and tell you, with
         total confidence and no evidence whatsoever, whether you are gonna make it.
       </p>

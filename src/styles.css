@@ -8,8 +8,10 @@
   --line: #1d222b;
   --line-2: #2a313d;
   --text: #dbe1e9;
-  --dim: #79828f;
-  --dimmer: #4d545e;
+  /* Both greys carry real reading content — hints, blurbs, section details —
+     so both clear 4.5:1 against --bg. Anything dimmer is decoration only. */
+  --dim: #9aa3af; /* 7.8:1 */
+  --dimmer: #838b96; /* 5.8:1 */
   --accent: #4ade80;
   --accent-dim: #1f7a48;
   --warn: #ffb020;
@@ -56,6 +58,16 @@ body::after {
       transparent 1px 3px
     ),
     radial-gradient(120% 100% at 50% 0%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Keyboard focus needs to be visible and on-palette — the browser default is
+   a blue ring, which reads as a rendering bug against the green terminal. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.zetamac-input:focus-visible {
+  outline: none; /* the underline already tracks focus */
 }
 
 kbd {
@@ -327,10 +339,11 @@ kbd {
 .intro-counter {
   font-size: 12px;
   letter-spacing: 0.28em;
-  color: var(--dimmer);
+  color: var(--dim);
 }
+/* "/ 4" used to be --line-2, which is a border colour: 1.5:1 and unreadable */
 .intro-counter span {
-  color: var(--line-2);
+  color: var(--dimmer);
 }
 .intro-icon {
   font-size: 40px;
@@ -375,6 +388,89 @@ kbd {
 }
 
 /* ── shared round chrome ─────────────────────────────────────────────────── */
+
+/* Round panels are bare flex children of .stage, so with no explicit width they
+   shrink-wrap to their own content — the logic round's options block swung
+   between 444px and 726px from one question to the next and slid sideways with
+   it. Pin all four rounds to the same box the other screens use. */
+.zetamac,
+.memory,
+.digits,
+.question {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 720px;
+}
+
+.round-foot {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.round-foot .hint {
+  text-align: center;
+}
+
+/* The give-up control sits beside the round status, not in the footer: the
+   footer lands on the same pixels as the section intro's "start" button, so the
+   cursor would already be resting on a round-ending control. */
+.status-row {
+  position: relative;
+  margin-top: 26px;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.status-row > .memory-status,
+.status-row > .digits-status {
+  margin-top: 0;
+}
+.status-row > .btn-quiet {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* "I've lost it" / "that's all I got" — stays in the layout while disabled so
+   the footer doesn't move when a round changes phase. */
+.btn-quiet {
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  padding: 5px 12px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px dashed var(--line-2);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, opacity 0.2s;
+}
+.btn-quiet:hover:not(:disabled) {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.btn-quiet:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* keyboard vs touch copy — a phone has no 1–9 keys to map */
+.hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .hint-keys {
+    display: none;
+  }
+  .hint-touch {
+    display: block;
+  }
+}
 
 .question-head {
   display: flex;
@@ -743,12 +839,7 @@ kbd {
   border-color: var(--accent);
 }
 
-.memory .hint {
-  margin-top: 22px;
-  text-align: center;
-}
-
-/* ── reverse digit span ──────────────────────────────────────────────────── */
+/* ── digit span ──────────────────────────────────────────────────────────── */
 
 .digits {
   cursor: text;
@@ -830,8 +921,10 @@ kbd {
   color: var(--bad);
 }
 
+/* height reserved so revealing the answer doesn't shove the footer down */
 .digits-answer {
   margin-top: 12px;
+  min-height: 21px;
   text-align: center;
   font-size: 13px;
   color: var(--dim);
@@ -848,11 +941,6 @@ kbd {
   width: 1px;
   height: 1px;
   pointer-events: none;
-}
-
-.digits .hint {
-  margin-top: 26px;
-  text-align: center;
 }
 
 /* ── analyzing ───────────────────────────────────────────────────────────── */
@@ -1124,6 +1212,19 @@ kbd {
   .option-text {
     font-size: 13.5px;
   }
+  /* absolute-right would sit on top of the centred status label at this width */
+  .status-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .status-row > .btn-quiet {
+    position: static;
+    transform: none;
+  }
+  /* the only way to end a round without a keyboard — keep it thumb-sized */
+  .btn-quiet {
+    padding: 12px 20px;
+  }
   .breakdown-row {
     grid-template-columns: 22px 1fr 62px;
     gap: 8px;
@@ -1134,6 +1235,15 @@ kbd {
   }
   .landing-rounds li {
     padding: 11px 13px;
+  }
+  /* 9 slots at the desktop size overflow a phone and wrap to a second row */
+  .digits-slots {
+    gap: 5px;
+  }
+  .digit-slot {
+    width: clamp(26px, 8.2vw, 40px);
+    height: clamp(40px, 11vw, 56px);
+    font-size: clamp(18px, 5vw, 26px);
   }
   .share-preview {
     font-size: 11px;

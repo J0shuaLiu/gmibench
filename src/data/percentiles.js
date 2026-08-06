@@ -43,9 +43,10 @@ export function formatPercentile(p) {
   return `${ordinal(Math.round(p))} percentile`
 }
 
-// "you beat N% of engineers" flavour text for the reveal
+// "you beat N% of engineers" flavour text for the reveal.
+// Capped at 99 so this never reads "you beat 100%" directly under "top 0.2%".
 export function beatsLine(p) {
-  const beaten = Math.round(p)
+  const beaten = Math.min(99, Math.round(p))
   if (beaten <= 5) return `you beat ${beaten}% of people who took this. some of them were asleep.`
   if (beaten <= 25) return `you beat ${beaten}% of people who took this.`
   if (beaten <= 60) return `you beat ${beaten}% of people who took this. dead centre of the bell curve.`

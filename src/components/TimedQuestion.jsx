@@ -65,7 +65,6 @@ export default function TimedQuestion({ question, index, total, seconds, section
         </div>
         <div className="question-meta">
           <span className="tag">{section}</span>
-          {/* logic questions have no kind — the section tag already says it */}
           {question.kind && <span className="tag tag-dim">{KIND_LABEL[question.kind]}</span>}
           <span className="tag tag-dim">
             {index + 1}/{total}
