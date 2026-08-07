@@ -12,16 +12,12 @@ export const MEMORY = {
   gridSize: 9,
   // One entry per round: sequence length + playback speed. Length 10 on a
   // 9-tile grid is not meant to be beaten — partial credit measures how far.
-  //
-  // Playback holds near its opening pace instead of accelerating. Speeding up
-  // as the sequences grow made the two difficulties compound: round 4 asked for
-  // 2.5x the items at 1.7x the speed, so it measured how fast you can watch
-  // rather than how much you can hold. Length carries the ramp now.
+  // Playback accelerates as the sequences grow, so both dimensions ramp.
   rounds: [
-    { length: 4, onMs: 475, offMs: 155 },
-    { length: 6, onMs: 460, offMs: 150 },
-    { length: 8, onMs: 445, offMs: 145 },
-    { length: 10, onMs: 430, offMs: 140 },
+    { length: 4, onMs: 560, offMs: 180 },
+    { length: 6, onMs: 470, offMs: 150 },
+    { length: 8, onMs: 390, offMs: 125 },
+    { length: 10, onMs: 320, offMs: 105 },
   ],
   max: 200,
   get totalSymbols() {
@@ -71,7 +67,7 @@ export const SECTIONS = [
     n: 2,
     name: 'WORKING MEMORY',
     blurb: 'Watch the sequence. Repeat the sequence. It gets worse.',
-    rules: ['4 rounds, 4 → 10', 'keys 1-9 or click', 'it gets longer', 'partial credit, be brave'],
+    rules: ['4 rounds, 4 → 10', 'keys 1-9 or click', 'it speeds up', 'partial credit, be brave'],
     max: MEMORY.max,
     icon: '\u{1F9E0}',
   },

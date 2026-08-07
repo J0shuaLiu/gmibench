@@ -22,7 +22,7 @@ Deploys as-is to Vercel/Netlify/any static host — Vite's defaults are all it n
 | # | Round | Time | Points | What it measures |
 |---|-------|------|--------|------------------|
 | 1 | Mental math | 60s | 200 | Zetamac-style arithmetic, auto-advancing |
-| 2 | Working memory | ~60s | 200 | Simon on a 3×3 grid, 4 rounds of 4 → 10, steady pace |
+| 2 | Working memory | ~60s | 200 | Simon on a 3×3 grid, 4 rounds of 4 → 10, speeding up |
 | 3 | Reverse recall | ~50s | 200 | Digits flashed one at a time, typed back backwards |
 | 4 | Logic & patterns | ~2m | 400 | Sequences, grids, deduction, probability, spatial |
 
