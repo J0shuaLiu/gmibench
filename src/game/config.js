@@ -18,10 +18,10 @@ export const MEMORY = {
   // 2.5x the items at 1.7x the speed, so it measured how fast you can watch
   // rather than how much you can hold. Length carries the ramp now.
   rounds: [
-    { length: 4, onMs: 560, offMs: 180 },
-    { length: 6, onMs: 540, offMs: 175 },
-    { length: 8, onMs: 520, offMs: 170 },
-    { length: 10, onMs: 500, offMs: 165 },
+    { length: 4, onMs: 475, offMs: 155 },
+    { length: 6, onMs: 460, offMs: 150 },
+    { length: 8, onMs: 445, offMs: 145 },
+    { length: 10, onMs: 430, offMs: 140 },
   ],
   max: 200,
   get totalSymbols() {

@@ -712,18 +712,6 @@ kbd {
   border-color: hsl(var(--hue) 80% 70%);
   box-shadow: 0 0 28px -2px hsl(var(--hue) 80% 55% / 0.75);
 }
-.tile.is-lit .tile-key {
-  color: rgba(0, 0, 0, 0.55);
-}
-
-.tile-key {
-  position: absolute;
-  bottom: 5px;
-  right: 8px;
-  font-size: 11px;
-  color: var(--dimmer);
-}
-
 .memory-progress {
   margin: 18px auto 0;
   display: flex;

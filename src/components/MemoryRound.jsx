@@ -160,9 +160,7 @@ export default function MemoryRound({ onComplete }) {
             onClick={() => press(i)}
             disabled={phase !== 'input'}
             aria-label={`tile ${i + 1}`}
-          >
-            <span className="tile-key">{i + 1}</span>
-          </button>
+          />
         ))}
       </div>
 
