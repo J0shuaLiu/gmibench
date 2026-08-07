@@ -650,7 +650,7 @@ PIG  →   ?`,
   {
     id: 'monty-hall',
     kind: 'probability',
-    prompt: 'Three doors, one prize. You pick one; the host opens a different door showing no prize and offers a switch. Switching wins with probability?',
+    prompt: 'Three doors, one prize. You pick one. The host knows the layout and always reveals another empty door. Switching wins with probability?',
     options: ['1/2', '2/3', '1/3', '3/4'],
     answer: 1,
     explain: 'Your first pick is right 1/3 of the time, so switching wins the other 2/3.',
