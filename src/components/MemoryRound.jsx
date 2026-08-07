@@ -107,6 +107,8 @@ export default function MemoryRound({ onComplete }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      // Cmd/Ctrl+1-9 switches browser tabs — never treat it as a tile press.
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       const n = Number(e.key)
       if (Number.isInteger(n) && n >= 1 && n <= MEMORY.gridSize) {
         e.preventDefault()

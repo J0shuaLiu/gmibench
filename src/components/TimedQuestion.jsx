@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCountdown } from '../game/useCountdown'
 import TimerBar from './TimerBar'
 
@@ -19,12 +19,19 @@ const FLASH_MS = 620
  */
 export default function TimedQuestion({ question, index, total, seconds, section, onDone }) {
   const [locked, setLocked] = useState(null)
+  const flashRef = useRef(0)
+
+  // An abandoned run must not resurface when the pending flash timer fires.
+  useEffect(() => () => window.clearTimeout(flashRef.current), [])
 
   const finish = useCallback(
     (choice, timeLeftFrac) => {
       const correct = choice === question.answer
       setLocked({ choice, correct })
-      window.setTimeout(() => onDone({ choice, correct, timeLeftFrac }), FLASH_MS)
+      flashRef.current = window.setTimeout(
+        () => onDone({ choice, correct, timeLeftFrac }),
+        FLASH_MS,
+      )
     },
     [question, onDone],
   )
@@ -45,6 +52,8 @@ export default function TimedQuestion({ question, index, total, seconds, section
 
   useEffect(() => {
     const onKey = (e) => {
+      // Cmd/Ctrl+1-9 switches browser tabs — never treat it as an answer.
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       const n = Number(e.key)
       if (Number.isInteger(n) && n >= 1 && n <= question.options.length) {
         e.preventDefault()

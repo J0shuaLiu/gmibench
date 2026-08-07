@@ -78,10 +78,15 @@ export default function App() {
 
   const inRun = phase === 'intro' || phase === 'play'
 
+  const quit = useCallback(() => {
+    if (inRun && !window.confirm('Abandon this run? Your progress is lost.')) return
+    setPhase('landing')
+  }, [inRun])
+
   return (
     <div className="app">
       <header className="topbar">
-        <span className="topbar-brand" onClick={() => setPhase('landing')}>
+        <span className="topbar-brand" onClick={quit}>
           gmi<span className="dim">.</span>bench
         </span>
         {inRun && (

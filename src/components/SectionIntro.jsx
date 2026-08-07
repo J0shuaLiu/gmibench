@@ -4,6 +4,7 @@ import { SECTIONS } from '../game/config'
 export default function SectionIntro({ section, onStart }) {
   useEffect(() => {
     const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         onStart()

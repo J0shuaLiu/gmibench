@@ -8,6 +8,7 @@ export default function Landing({ onStart }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         onStart()

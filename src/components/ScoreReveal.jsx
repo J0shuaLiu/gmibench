@@ -64,6 +64,8 @@ export default function ScoreReveal({ run, onRestart }) {
 
   useEffect(() => {
     const onKey = (e) => {
+      // Bare letters only — Cmd+C must stay the system copy, Cmd+R the reload.
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       if (stage === 'verdict' && (e.key === 'Enter' || e.key === 'r')) onRestart()
       if (stage === 'verdict' && e.key === 'c') copy()
     }
