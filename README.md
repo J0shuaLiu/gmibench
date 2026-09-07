@@ -41,16 +41,3 @@ Adding a question means appending to `LOGIC_QUESTIONS` — four options, `answer
 as an index, and an `explain` line. Option order is shuffled per run, so don't
 worry about where you put the right answer.
 
-## Dev shortcuts
-
-Both are stripped from production builds.
-
-```
-?score=744        jump straight to the reveal at a given score
-?section=digits   start a run at a given section (zetamac|memory|digits|logic)
-```
-
-## Not built yet
-
-Real leaderboard, daily challenge mode, real percentiles. v1 is deliberately
-backend-free.
