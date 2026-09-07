@@ -7,15 +7,6 @@ Single-page React app. No backend, no signup, no accounts. Best score lives in
 `localStorage`; the percentile distribution is hardcoded and made up, which is
 in the spirit of the site.
 
-## Run it
-
-```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # static output in dist/
-```
-
-Deploys as-is to Vercel/Netlify/any static host — Vite's defaults are all it needs.
 
 ## The rounds
 
