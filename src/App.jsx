@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import { SECTIONS, LOGIC } from './game/config'
 import { LOGIC_QUESTIONS } from './data/logicQuestions'
 import { sample, shuffleOptions } from './game/util'
@@ -124,6 +125,7 @@ export default function App() {
 
         {phase === 'reveal' && scored && <ScoreReveal run={scored} onRestart={start} />}
       </main>
+      <Analytics />
     </div>
   )
 }
